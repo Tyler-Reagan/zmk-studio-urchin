@@ -5,8 +5,10 @@ OUT_DIR  := ~/Desktop/urchin_firmware/$(shell date +%Y%m%d-%H%M%S)
 # Override if your system mounts it differently.
 BOOT_LEFT  ?= /Volumes/NICENANO
 BOOT_RIGHT ?= /Volumes/NICENANO
+# settings_reset: one device at a time in bootloader - both halves mount the same name
+BOOT_RESET ?= /Volumes/NICENANO
 
-.PHONY: help build status download flash-left flash-right
+.PHONY: help build status download flash-reset flash-left flash-right
 
 help:
 	@echo "Urchin ZMK — zmk studio no-dongle workflow"
@@ -16,6 +18,7 @@ help:
 	@echo "  make download     Download latest firmware artifacts → $(OUT_DIR)/"
 	@echo "  make flash-left   Copy left UF2 to mounted bootloader drive"
 	@echo "  make flash-right  Copy right UF2 to mounted bootloader drive"
+	@echo "  make flash-reset  Flash settings_reset to whichever half is in bootloader"
 	@echo ""
 	@echo "Keymap:  config/urchin.keymap"
 	@echo ""
@@ -27,6 +30,9 @@ help:
 	@echo "     make flash-left && make flash-right"
 	@echo ""
 	@echo "Artifacts: urchin_left (USB central + ZMK Studio), urchin_right"
+	@echo ""
+	@echo "First-time setup: flash settings_reset to both halves before"
+	@echo "flashing normal firmware to clear any stale BLE bonds."
 
 build:
 	gh workflow run $(WORKFLOW)
@@ -56,6 +62,6 @@ flash-right:
 	@echo "✓ Right half flashed"
 
 flash-reset:
-	@test -d "$(BOOT_RESET)" || (echo "Error: $(BOOT_RESET) not mounted. Double-tap reset on reset device first." && exit 1)
+	@test -d "$(BOOT_RESET)" || (echo "Error: $(BOOT_RESET) not mounted. Double-tap reset on the device first." && exit 1)
 	cp $(OUT_DIR)/settings_reset.uf2 "$(BOOT_RESET)/settings_reset.uf2"
-	@echo "✓ Reset device flashed"
+	@echo "✓ settings_reset flashed — double-tap reset again, then flash real firmware"

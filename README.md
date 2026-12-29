@@ -84,6 +84,7 @@ make status        List recent build runs (latest 5)
 make download      Download firmware artifacts → ~/Desktop/urchin_firmware/{timestamp}/
 make flash-left    Copy left UF2 to mounted nice!nano bootloader drive
 make flash-right   Copy right UF2 to mounted nice!nano bootloader drive
+make flash-reset   Flash settings_reset to whichever half is in bootloader
 ```
 
 ### Typical workflow
@@ -127,7 +128,7 @@ Flash one half at a time with the other disconnected (or powered off).
 
 ### First-time setup
 
-1. Flash `settings_reset` to both halves to clear any stale bond data.
+1. Flash `settings_reset` to both halves to clear any stale bond data (`make flash-reset` with one half in bootloader at a time).
 2. Flash `urchin_left` to the left half.
 3. Flash `urchin_right` to the right half.
 4. Power on both halves. The right half (peripheral) advertises to the left and they pair automatically.
@@ -156,7 +157,7 @@ The left half also exposes Studio over BLE (`CONFIG_ZMK_STUDIO_TRANSPORT_BLE`). 
 - Open the native Studio app and pick Urchin from its Bluetooth list.
 - Managed work laptops may block Bluetooth access for apps or Chrome; check with IT if the device list is empty.
 
-Studio locking is disabled — no unlock sequence required. Studio changes persist across power cycles but are overwritten on the next firmware flash.
+Studio locking is disabled — no unlock sequence required. Studio changes persist across power cycles and firmware flashes, and they override `config/urchin.keymap`. To apply edits to the file again, choose **Restore Stock Settings** in ZMK Studio.
 
 > [!NOTE]
 > ZMK Studio is only available on the `main` branch. The `display/*` branches use ZMK v0.3 which predates Studio.
