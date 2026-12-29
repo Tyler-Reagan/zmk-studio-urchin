@@ -1,5 +1,5 @@
 WORKFLOW := build.yml
-OUT_DIR  := ~/Desktop/urchin_firmware/$(shell date +%Y%m%d-%H%M%S)
+OUT_DIR  := firmware
 
 # macOS: Nice! Nano nRF52840 mounts as NICENANO in bootloader mode.
 # Override if your system mounts it differently.
@@ -45,23 +45,20 @@ download:
 	@mkdir -p $(OUT_DIR)
 	$(eval RUN_ID := $(shell gh run list --workflow=$(WORKFLOW) --status=success --limit=1 --json databaseId -q '.[0].databaseId'))
 	@test -n "$(RUN_ID)" || (echo "Error: no successful run found" && exit 1)
-	@mkdir -p $(OUT_DIR)/_tmp
-	gh run download $(RUN_ID) --dir $(OUT_DIR)/_tmp
-	@find $(OUT_DIR)/_tmp -name '*.uf2' -exec mv {} $(OUT_DIR)/ \;
-	@rm -rf $(OUT_DIR)/_tmp
-	@echo "✓ Artifacts downloaded to $(OUT_DIR)"
+	gh run download $(RUN_ID) --dir $(OUT_DIR)
+	@echo "✓ Artifacts downloaded to $(OUT_DIR)/"
 
 flash-left:
 	@test -d "$(BOOT_LEFT)" || (echo "Error: $(BOOT_LEFT) not mounted. Double-tap reset on left half first." && exit 1)
-	cp $(OUT_DIR)/urchin_left.uf2 "$(BOOT_LEFT)/urchin_left.uf2"
+	cp $(OUT_DIR)/urchin_left/zmk.uf2 "$(BOOT_LEFT)/zmk.uf2"
 	@echo "✓ Left half flashed"
 
 flash-right:
 	@test -d "$(BOOT_RIGHT)" || (echo "Error: $(BOOT_RIGHT) not mounted. Double-tap reset on right half first." && exit 1)
-	cp $(OUT_DIR)/urchin_right.uf2 "$(BOOT_RIGHT)/urchin_right.uf2"
+	cp $(OUT_DIR)/urchin_right/zmk.uf2 "$(BOOT_RIGHT)/zmk.uf2"
 	@echo "✓ Right half flashed"
 
 flash-reset:
 	@test -d "$(BOOT_RESET)" || (echo "Error: $(BOOT_RESET) not mounted. Double-tap reset on the device first." && exit 1)
-	cp $(OUT_DIR)/settings_reset.uf2 "$(BOOT_RESET)/settings_reset.uf2"
+	cp $(OUT_DIR)/settings_reset/zmk.uf2 "$(BOOT_RESET)/zmk.uf2"
 	@echo "✓ settings_reset flashed — double-tap reset again, then flash real firmware"

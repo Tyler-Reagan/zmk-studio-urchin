@@ -81,7 +81,7 @@ Requires the [GitHub CLI](https://cli.github.com/) (`gh`). ZMK firmware is built
 make help          Show all targets and workflow summary
 make build         Trigger a GitHub Actions build
 make status        List recent build runs (latest 5)
-make download      Download firmware artifacts → ~/Desktop/urchin_firmware/{timestamp}/
+make download      Download firmware artifacts → firmware/
 make flash-left    Copy left UF2 to mounted nice!nano bootloader drive
 make flash-right   Copy right UF2 to mounted nice!nano bootloader drive
 make flash-reset   Flash settings_reset to whichever half is in bootloader
@@ -101,9 +101,9 @@ make status
 
 # 4. Download artifacts once the build succeeds
 make download
-# → ~/Desktop/urchin_firmware/{YYYYMMDD-hhmmss}/urchin_left.uf2
-# → ~/Desktop/urchin_firmware/{YYYYMMDD-hhmmss}/urchin_right.uf2
-# → ~/Desktop/urchin_firmware/{YYYYMMDD-hhmmss}/settings_reset.uf2
+# → firmware/urchin_left/zmk.uf2
+# → firmware/urchin_right/zmk.uf2
+# → firmware/settings_reset/zmk.uf2
 
 # 5. Flash each half (double-tap reset first to enter bootloader)
 make flash-left
